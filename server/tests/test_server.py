@@ -169,6 +169,21 @@ class RateLimitTest(unittest.TestCase):
         finally:
             del os.environ["TRUST_PROXY"]
 
+    def test_on_fly_only_flys_own_header_is_believed(self):
+        import os
+        from duffleserver.web import make_handler
+        os.environ["TRUST_PROXY"] = "fly"
+        try:
+            h = make_handler(Service(Store(), FakeRpc()))
+            fake = h.__new__(h)
+            fake.client_address = ("172.16.0.2", 1)
+            fake.headers = {"Fly-Client-IP": "203.0.113.9", "CF-Connecting-IP": "6.6.6.6", "X-Forwarded-For": "6.6.6.6"}
+            self.assertEqual("203.0.113.9", fake._ip())
+            fake.headers = {"CF-Connecting-IP": "6.6.6.6"}
+            self.assertEqual("172.16.0.2", fake._ip())
+        finally:
+            del os.environ["TRUST_PROXY"]
+
 
 class CleanupTest(unittest.TestCase):
     def test_tables_of_removed_features_are_dropped_and_the_rest_kept(self):

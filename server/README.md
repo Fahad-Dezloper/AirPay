@@ -21,6 +21,19 @@ python3 -m unittest discover -s tests
 
 Or in Docker, from the repository root: `./run.sh` (see the top of that file).
 
+## Production (Fly.io)
+
+One always-on machine in Singapore (`sin`) with a 1 GB volume at `/data`, app `airpay-server`,
+served at `api.airpayy.com` (a CNAME in Vercel DNS to `airpay-server.fly.dev`). Config is in
+[`fly.toml`](fly.toml); secrets are set with `fly secrets set` and never committed. Pushing to GitHub
+does not deploy. From this folder:
+
+```sh
+fly deploy          # ship the current code
+fly status          # is it running
+fly logs            # what it is doing
+```
+
 Point a debug build of the app at it by adding to `local.properties`:
 
 ```
@@ -39,9 +52,9 @@ Debug builds allow plain HTTP to reach a LAN server; release builds require HTTP
 | `CRYPTOREFILL_API`, `CRYPTOREFILL_API_2` | none | Cryptorefills keys; the second is a fallback |
 | `BITREFILL_API_KEY` | none | Small recharges, and which network a number is on |
 | `SUPPORT_SMTP_USER`, `SUPPORT_SMTP_PASSWORD`, `SUPPORT_TO` | none | Help requests by email |
-| `FCM_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` | none | Push notifications |
+| `FCM_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` (or `FCM_JSON_B64`) | none | Push notifications |
 | `DUFFLE_ADMIN_TOKEN` | none | Enables `GET /v1/admin/stats` |
-| `TRUST_PROXY` | off | Set behind a proxy so each caller gets their own rate limit |
+| `TRUST_PROXY` | off | `fly` on Fly.io (believe only Fly-Client-IP); any other value trusts Cloudflare's header or the last forwarded hop |
 | `AUTH_DOMAIN` | `www.airpayy.com` | The site named in the sign-in message |
 
 ## Routes

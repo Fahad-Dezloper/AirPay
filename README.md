@@ -70,7 +70,7 @@ checkouts are cancelled so they never count as unpaid orders.
 | Folder | What it is |
 |---|---|
 | [`app/`](app) | The Android app. Kotlin and Jetpack Compose. AirPay's screens are in `CellUpActivity.kt`, the recharge client in `TopUp.kt`, number handling in `Phones.kt`. |
-| [`server/`](server) | The backend. Python and SQLite, in Docker, deployed to Render from `main`. Recharges in `topups.py` and `cryptorefills.py`, support mail in `support.py`. |
+| [`server/`](server) | The backend. Python and SQLite, in Docker, on Fly.io (`fly deploy` from `server/`). Recharges in `topups.py` and `cryptorefills.py`, support mail in `support.py`. |
 
 ---
 
@@ -110,8 +110,9 @@ None of these are in the repository. Without them the server still runs; that fe
 | Solana RPC URL (Helius or Alchemy) | `DUFFLE_MAINNET_RPC` in `server/.env` | Reliable chain reads |
 | Firebase project | `firebase.*` in `local.properties`, service account via `FCM_KEY_FILE` | Push notifications |
 
-`secrets/`, `.env` and `local.properties` are gitignored. Never commit them. On Render the same
-names are set under the service's Environment (see [`render.yaml`](render.yaml)).
+`secrets/`, `.env` and `local.properties` are gitignored. Never commit them. On Fly.io the same
+names are set with `fly secrets set` (see [`server/fly.toml`](server/fly.toml)); the Firebase key goes
+in as `FCM_JSON_B64`, the key file in base64.
 
 </details>
 

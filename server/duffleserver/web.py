@@ -76,7 +76,13 @@ def make_handler(service, limiter: RateLimit | None = None, admin_token: str | N
             put everybody in one rate-limit bucket; with TRUST_PROXY set, the forwarded address is
             used instead. Off by default, because trusting the header on a directly exposed
             server lets anyone pick their own bucket."""
-            if os.environ.get("TRUST_PROXY"):
+            trust = os.environ.get("TRUST_PROXY")
+            if trust == "fly":
+                # Fly's proxy sets Fly-Client-IP itself. Nothing else is believed here: with no
+                # Cloudflare in front, a caller could send CF-Connecting-IP and pick their bucket.
+                fwd = (self.headers.get("Fly-Client-IP") or "").strip()
+                return fwd or self.client_address[0]
+            if trust:
                 # Cloudflare (in front of Render) overwrites CF-Connecting-IP on every request.
                 # Without it, the LAST forwarded hop is the one our proxy added; the first is
                 # whatever the caller chose to send, so it would let anyone pick their bucket.
